@@ -12,10 +12,16 @@
 # pip install bottle
 
 from bottle import route, get, request, run, template, static_file
-try:
+
+############ Code Obsolète
+"""try:
     import StringIO # NB: don't use cStringIO since it doesn't support unicode!!!
 except:
-    import io as StringIO # py3
+    print("no StringIO :(")"""
+############
+
+
+import io as StringIO # py3
 import json
 import pg_logger
 import os
@@ -30,10 +36,6 @@ import os
 @route('/error_log.py')
 def dummy_ok(name=None):
     return 'OK'
-
-@route('/<filepath:path>')
-def index(filepath):
-    return static_file(filepath, root='.')
 
 
 # Note that this will run either Python 2 or 3, depending on which
@@ -61,9 +63,18 @@ def get_py_exec():
 
   return out_s.getvalue()
 
+# Définition de la route par défaut sur le dossier v5-unity
+@route('/')
+def serve_index():
+    return static_file('index.html', root='./v5-unity')
+
+@route('/<filepath:path>')
+def index(filepath):
+    return static_file(filepath, root='./v5-unity')
+
 
 if __name__ == "__main__":
     if os.environ.get('APP_LOCATION')=='heroku':
-        run(host='0.0.0.0', port=int(os.environ.get("PORT",5000)), reloader=True)
+        run(host='0.0.0.0', port=int(os.environ.get("PORT",8080)), reloader=True)
     else:
-        run(host='localhost', port=5000, reloader=True)
+        run(host='localhost', port=8080, reloader=True)
