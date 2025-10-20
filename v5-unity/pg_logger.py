@@ -31,7 +31,7 @@
 # NB: try to import the minimal amount of stuff in this module to lessen
 # the security attack surface
 
-import imp
+import importlib
 import sys
 import bdb # the KEY import here!
 import re
@@ -42,11 +42,15 @@ import types
 is_python3 = (sys.version_info[0] == 3)
 
 # NB: don't use cStringIO since it doesn't support unicode!!!
-if is_python3:
+
+#### Ancien code 
+"""if is_python3:
   import io as StringIO
   import io # expose regular io for Python3 users too
 else:
-  import StringIO
+  import StringIO"""
+
+import io as StringIO
 import pg_encoder
 
 
@@ -1443,12 +1447,20 @@ class PGLogger(bdb.Bdb):
 
         # if there are custom_modules, 'import' them into user_globals,
         # which emulates "from <module> import *"
-        if self.custom_modules:
+
+        """if self.custom_modules:
             for mn in self.custom_modules:
                 # http://code.activestate.com/recipes/82234-importing-a-dynamically-generated-module/
                 new_m = imp.new_module(mn)
                 exec(self.custom_modules[mn], new_m.__dict__) # exec in custom globals
-                user_globals.update(new_m.__dict__)
+                user_globals.update(new_m.__dict__)"""
+        
+        for mn in self.custom_modules:
+            # Utilisez le module importlib pour charger dynamiquement les modules
+            spec = importlib.util.spec_from_file_location(mn, self.custom_modules[mn])
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod) # exec dans les globaux personnalisés
+            user_globals.update(mod.__dict__)
 
         # important: do this LAST to get precedence over values in custom_modules
         user_globals.update({"__name__"    : "__main__",
@@ -1692,5 +1704,6 @@ def exec_script_str_local(script_str, raw_input_lst_json, cumulative_mode, heap_
     logger._runscript(script_str)
   except bdb.BdbQuit:
     pass
-  finally:
-    return logger.finalize()
+  except Exception as e:
+    print("pg_logger.py : Exception levee : ",e)
+  return logger.finalize()
