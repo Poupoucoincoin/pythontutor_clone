@@ -1455,12 +1455,13 @@ class PGLogger(bdb.Bdb):
                 exec(self.custom_modules[mn], new_m.__dict__) # exec in custom globals
                 user_globals.update(new_m.__dict__)"""
         
-        for mn in self.custom_modules:
-            # Utilisez le module importlib pour charger dynamiquement les modules
-            spec = importlib.util.spec_from_file_location(mn, self.custom_modules[mn])
-            mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(mod) # exec dans les globaux personnalisés
-            user_globals.update(mod.__dict__)
+        if self.custom_modules:
+          for mn in self.custom_modules:
+              # Utilisez le module importlib pour charger dynamiquement les modules
+              spec = importlib.util.spec_from_file_location(mn, self.custom_modules[mn])
+              mod = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(mod) # exec dans les globaux personnalisés
+              user_globals.update(mod.__dict__)
 
         # important: do this LAST to get precedence over values in custom_modules
         user_globals.update({"__name__"    : "__main__",
@@ -1677,6 +1678,10 @@ def exec_script_str(script_str, raw_input_lst_json, options_json, finalizer_func
   except bdb.BdbQuit:
     pass
   finally:
+    print("OUH I I A I OU I I I A A")
+    print("OUH I I A I OU I I I A A")
+    print("OUH I I A I OU I I I A A")
+    print("OUH I I A I OU I I I A A")
     logger.finalize()
 
 
@@ -1704,6 +1709,7 @@ def exec_script_str_local(script_str, raw_input_lst_json, cumulative_mode, heap_
     logger._runscript(script_str)
   except bdb.BdbQuit:
     pass
-  except Exception as e:
-    print("pg_logger.py : Exception levee : ",e)
+  finally:
+    pass
+
   return logger.finalize()
