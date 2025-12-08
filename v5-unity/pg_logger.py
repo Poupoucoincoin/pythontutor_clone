@@ -1678,10 +1678,6 @@ def exec_script_str(script_str, raw_input_lst_json, options_json, finalizer_func
   except bdb.BdbQuit:
     pass
   finally:
-    print("OUH I I A I OU I I I A A")
-    print("OUH I I A I OU I I I A A")
-    print("OUH I I A I OU I I I A A")
-    print("OUH I I A I OU I I I A A")
     logger.finalize()
 
 
